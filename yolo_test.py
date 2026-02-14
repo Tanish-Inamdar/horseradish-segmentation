@@ -10,7 +10,7 @@ from pathlib import Path
 
 # --- CONFIGURATION ---
 # Path to your trained weights
-MODEL_PATH = "/home/tanishi2/ag group/horseradish-segmentation/YOLO_Distilled_Training/yolov8m_from_dinov3_teacher200epochs/weights/best.pt"
+MODEL_PATH = "/home/tanishi2/ag group/horseradish-segmentation/YOLO_Distilled_Training/yolo8m_dinov3_best_performance/weights/best.pt"
 
 # Path to your validation images (Check your WeedDataset.yaml path!)
 # Based on your YAML, it should be here:
@@ -24,7 +24,7 @@ def run_speed_benchmark(model, image_path, device):
     """
     Measures pure inference speed (including pre/post-processing).
     """
-    print(f"\n--- ⏱️ Starting Speed Benchmark on {device} ---")
+    print(f"\n---Starting Speed Benchmark on {device} ---")
     
     # Load one image for testing
     img = cv2.imread(image_path)
@@ -57,9 +57,9 @@ def run_speed_benchmark(model, image_path, device):
     print(f"⚡ Estimated FPS: {fps:.2f} frames/second")
     
     if fps < 10:
-        print("⚠️ NOTE: For real-time robotics, we usually aim for >10-15 FPS.")
+        print("NOTE: For real-time robotics, we usually aim for >10-15 FPS.")
     else:
-        print("✅ Speed looks good for real-time deployment!")
+        print("Speed looks good for real-time deployment!")
 
 def run_random_visualization(model, image_files):
     """
@@ -89,12 +89,12 @@ def run_random_visualization(model, image_files):
             save_path = os.path.join(OUTPUT_DIR, f"pred_{filename}")
             cv2.imwrite(save_path, im_array)
             
-    print(f"✅ Saved {sample_size} predictions to: {os.path.abspath(OUTPUT_DIR)}")
+    print(f"Saved {sample_size} predictions to: {os.path.abspath(OUTPUT_DIR)}")
 
 def main():
     # Check if model exists
     if not os.path.exists(MODEL_PATH):
-        print(f"❌ Model not found at: {MODEL_PATH}")
+        print(f"Model not found at: {MODEL_PATH}")
         return
 
     # Load Model
@@ -110,7 +110,7 @@ def main():
         all_images.extend(glob.glob(os.path.join(VAL_IMAGES_PATH, ext)))
     
     if not all_images:
-        print(f"❌ No images found in {VAL_IMAGES_PATH}. Check your path!")
+        print(f"o images found in {VAL_IMAGES_PATH}. Check your path!")
         return
     
     print(f"Found {len(all_images)} images in validation set.")
@@ -133,6 +133,7 @@ def main():
         metrics = model.val(data=dataset_yaml, split='val', verbose=False)
         print(f"mAP@50-95 (Segmentation): {metrics.seg.map:.4f}")
         print(f"mAP@50-95 (Box): {metrics.box.map:.4f}")
+        print(f"mAP@50: {metrics.iou.map:.4f}")
     else:
         print("Skipping metrics, YAML not found.")
 

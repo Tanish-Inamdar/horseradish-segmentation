@@ -6,9 +6,12 @@ from ultralytics.utils.plotting import Annotator, Colors
 from PIL import Image
 
 # --- CONFIGURATION ---
-MODEL_PATH = "/home/tanishi2/ag group/horseradish-segmentation/YOLO_Distilled_Training/yolov8m_from_dinov3_teacher200epochs/weights/best.pt"
-IMAGE_TO_TEST = "/home/tanishi2/Downloads/DJI_20250612151222_0175_D.JPG"
-OUTPUT_SAVE_PATH = "yolo_segmented_prod_output200epoch.jpg"
+MODEL_PATH = "/home/tanishi2/ag group/horseradish-segmentation/YOLO_Distilled_Training/yolo8m_dinov3_best_performance/weights/best.pt"
+
+
+IMAGE_TO_TEST = "/home/tanishi2/Pictures/Screenshots/Screenshot from 2026-02-02 16-53-11.png"
+# IMAGE_TO_TEST = "/home/tanishi2/Downloads/frame_010632.jpg"
+OUTPUT_SAVE_PATH = "yolo_small_images.jpg"
 
 WEED_CLASS_ID = 1  
 DEVICE = torch.device("cuda" if torch.cuda.is_available() else "cpu")

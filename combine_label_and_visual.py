@@ -13,9 +13,9 @@ CKPT_PATH = "/home/tanishi2/ag group/horseradish-segmentation/weights/dinov3_mod
 MODEL_NAME = "facebook/dinov3-convnext-large-pretrain-lvd1689m"
 DEVICE = torch.device("cuda" if torch.cuda.is_available() else "cpu")
 
-IMAGE_DIR = "/home/tanishi2/ag group/dataset/From_robot_cam"
-OUTPUT_LABEL_DIR = "/home/tanishi2/ag group/dataset/train/pseudo_labels_robot_cam" 
-VIS_OUTPUT = "/home/tanishi2/ag group/dataset/train/visual_debug_robot"
+IMAGE_DIR = "/home/tanishi2/Downloads/From_robot_cam_full/From_robot_cam"
+OUTPUT_LABEL_DIR = "/home/tanishi2/ag group/dataset/train/pseudo_labels_robot_cam_full" 
+VIS_OUTPUT = "/home/tanishi2/ag group/dataset/train/visual_debug_robot_full"
 
 # Class Mapping
 WEED_CLASS_ID = 2

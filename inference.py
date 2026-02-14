@@ -8,6 +8,7 @@ import cv2
 
 
 CKPT_PATH = "weights/dinov3_model_trained.pt"
+CKPT_PATH = "weights/CORN_best_model_CORN.pt"
 device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
 # MODEL_NAME = "facebook/dinov3-convnext-base-pretrain-lvd1689m"
 MODEL_NAME = "facebook/dinov3-convnext-large-pretrain-lvd1689m"
@@ -17,10 +18,11 @@ MODEL_NAME = "facebook/dinov3-convnext-large-pretrain-lvd1689m"
 #large FOV Image
 # IMAGE_TO_TEST = "/home/tanishi2/Downloads/frame_010632.jpg"
 # IMAGE_TO_TEST = "/home/tanishi2/Pictures/Screenshots/Screenshot from 2026-01-23 16-12-04.png"
-IMAGE_TO_TEST = "/home/tanishi2/Pictures/Screenshots/Screenshot from 2026-02-02 16-46-17.png"
+IMAGE_TO_TEST = "/home/tanishi2/ag group/randomtestdata/ear_train_100_select_images/GX01-1_mp4-0008_jpg.rf.24972df6d95180916f40e17dcdfae7ad.jpg"
 COLOR_MAP = {
     0: (0, 0, 0),        # Black for Background
     1: (0, 255, 0),      # Green for Horseradish
+
     2: (255, 0, 0),      # Red for Weed
 }
 

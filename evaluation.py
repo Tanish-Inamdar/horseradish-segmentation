@@ -16,7 +16,7 @@ import cv2
 
 # VAL_DIR = "C:\\Users\\tanis\\AG GROUP\\horseradish_dataset\\val"
 VAL_DIR = "/home/tanishi2/ag group/dataset/val"
-CKPT_PATH = "./weights/model_best.pt"
+CKPT_PATH = "weights/dinov3_model_trained.pt"
 DEVICE = torch.device("cuda" if torch.cuda.is_available() else "cpu")
 BATCH_SIZE = 8
 NUM_CLASSES = 3 
@@ -179,7 +179,7 @@ if __name__ == "__main__":
         
         overlay = create_overlay(img_pil, np.array(pred_mask_resized), COLOR_MAP)
         
-        #logic for feature map?#
+        #logic for feature map#
         features = vis_features[i].cpu()
         H_feat, W_feat = features.shape[-2], features.shape[-1]
         pred_mask_downsampled = Image.fromarray(vis_preds[i].astype(np.uint8)).resize(

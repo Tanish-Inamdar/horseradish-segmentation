@@ -1,5 +1,6 @@
 import torch
 import torch.nn as nn
+import torch.nn.functional as F
 from transformers import AutoModel
 
 class DinoV3ForSegmentation(nn.Module):
@@ -33,48 +34,131 @@ class DinoV3ForSegmentation(nn.Module):
             nn.Conv2d(128, num_classes, kernel_size=3, padding=1)
         )
 
-    def forward(self, pixel_values):
-         ### FOR VIT MODEL TRAINING ###
 
-        # features_seq = outputs.last_hidden_state
-        # B, N, C = features_seq.shape
+    def compute_gram_loss(self, hidden_states):
+        """
+        Computes the Gram Anchoring loss to preserve dense texture features.
+        We use the first 3 feature maps as they contain the most spatial/texture info.
+        """
+        loss = 0
+        # We usually skip the embedding layer (index 0) and focus on the actual stages
+        # Adjust indices based on the specific backbone config, but usually 1,2,3 are good.
+        selected_features = hidden_states[1:4] 
         
-        # features_patches = features_seq[:, 1:, :]
-        
-        # H = W = int((N - 1) ** 0.5)
-        
-        # # Reshape the sequence of patches into a 2D feature map (B, C, H, W).
-        # features_2d = features_patches.permute(0, 2, 1).reshape(B, C, H, W)
-        
-        ### FOR VIT MODEL TRAINING ###
+        for fm in selected_features:
+            if fm.dim() == 3: # Handle transformer output (B, L, C) -> (B, C, H, W) if needed
+                 # Reshape logic depends on backbone type. Assuming ConvNext (B, C, H, W) stays 4D.
+                 pass
+            
+            b, c, h, w = fm.size()
+            features = fm.view(b, c, h * w)
+            
+            # Compute Gram Matrix: G = F * F^T
+            gram = torch.bmm(features, features.transpose(1, 2)) 
+            
+            # Normalize by dimensions
+            gram.div_(c * h * w)
+            
+            # We minimize the Frobenius norm to stabilize feature correlations
+            loss += torch.norm(gram, p='fro')
+            
+        return loss
+    
+    ############################
+    ###WORKING########FORWARD###
+    ############################
 
-        # Get outputs from the backbone
-        outputs = self.backbone(
-            pixel_values=pixel_values, 
-            output_hidden_states = True,
-            return_dict = True
-        )
 
-        hidden_states = [outputs.hidden_states[i] for i in [1, 2, 3, 4]]
-        target_size = hidden_states[0].shape[-2:]
-        upsampled_features = [
-            nn.functional.interpolate(feat, size=target_size, mode='bilinear', align_corners=False)
-            for feat in hidden_states
-        ]
-        features_2d = torch.cat(upsampled_features, dim=1)
-        segmentation_logits = self.decoder_head(features_2d)
-        final_logits = nn.functional.interpolate(
-            segmentation_logits,
-            size=pixel_values.shape[-2:], # Match the input image size (e.g., 224x224)
-            mode='bilinear',
-            align_corners=False
-        )        
-        return final_logits, features_2d #fix later jsut comment and uncomment :/
-        # return final_logits
+    # def forward(self, pixel_values):
+    #      ### FOR VIT MODEL TRAINING ###
+
+    #     # features_seq = outputs.last_hidden_state
+    #     # B, N, C = features_seq.shape
+        
+    #     # features_patches = features_seq[:, 1:, :]
+        
+    #     # H = W = int((N - 1) ** 0.5)
+        
+    #     # # Reshape the sequence of patches into a 2D feature map (B, C, H, W).
+    #     # features_2d = features_patches.permute(0, 2, 1).reshape(B, C, H, W)
+        
+    #     ### FOR VIT MODEL TRAINING ###
+
+    #     # Get outputs from the backbone
+    #     outputs = self.backbone(
+    #         pixel_values=pixel_values, 
+    #         output_hidden_states = True,
+    #         return_dict = True
+    #     )
+
+    #     hidden_states = [outputs.hidden_states[i] for i in [1, 2, 3, 4]]
+    #     target_size = hidden_states[0].shape[-2:]
+    #     upsampled_features = [
+    #         nn.functional.interpolate(feat, size=target_size, mode='bilinear', align_corners=False)
+    #         for feat in hidden_states
+    #     ]
+    #     features_2d = torch.cat(upsampled_features, dim=1)
+    #     segmentation_logits = self.decoder_head(features_2d)
+    #     final_logits = nn.functional.interpolate(
+    #         segmentation_logits,
+    #         size=pixel_values.shape[-2:], # Match the input image size (e.g., 224x224)
+    #         mode='bilinear',
+    #         align_corners=False
+    #     )        
+    #     return final_logits, features_2d #fix later jsut comment and uncomment :/
+    #     # return final_logits
 
     # predicted_mask = torch.argmax(final_logits, dim=1).cpu().numpy()
     # WEED_CLASS_ID = 2  
     # weed_mask = (predicted_mask[0] == WEED_CLASS_ID).astype(np.uint8) * 255
+
+    ############################
+    ###WORKING########FORWARD###
+    ############################
+#-----------------------------------#
+#-----------------------------------#
+#-----------------------------------#
+    ############################
+    ###EXPERIMENTAL###FORWARD###
+    ############################
+    def forward(self, pixel_values):
+        outputs = self.backbone(pixel_values, output_hidden_states=True)
+        
+        # Extract features for decoder (assuming ConvNext structure)
+        # We need to resize them to a common size for concatenation (simple FPN style)
+        features = outputs.hidden_states[-4:] # Get last 4 stages
+        
+        target_h, target_w = features[0].shape[2], features[0].shape[3]
+        
+        resized_features = []
+        for f in features:
+            resized = F.interpolate(f, size=(target_h, target_w), mode='bilinear', align_corners=False)
+            resized_features.append(resized)
+            
+        # Concatenate for the decoder
+        cat_features = torch.cat(resized_features, dim=1)
+        
+        # Forward through decoder
+        logits = self.decoder_head(cat_features)
+        
+        # Upsample to original input size
+        final_logits = F.interpolate(
+            logits,
+            size=pixel_values.shape[-2:], 
+            mode='bilinear',
+            align_corners=False
+        )
+        
+        # Return logits AND hidden_states for Gram Loss calculation in the training loop
+        return final_logits, outputs.hidden_states
+    
+    ############################
+    ###EXPERIMENTAL###FORWARD###
+    ############################
+
+
+
+    
 
     def freeze_backbone(self):
         print("Freezing DINOv3 backbone.")
