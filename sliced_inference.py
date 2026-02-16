@@ -57,10 +57,12 @@ def zoomed_sliding_window_inference(model, image, processor, device, zoom_factor
     new_w, new_h = int(w * zoom_factor), int(h * zoom_factor)
     zoomed_img = image.resize((new_w, new_h), resample=Image.LANCZOS)
     img_np = np.array(zoomed_img)
+
+
     
     # Prep canvases for probabilities and overlap counting
-    full_mask_probs = torch.zeros((3, new_h, new_w), device=device)
-    count_map = torch.zeros((new_h, new_w), device=device)
+    full_mask_probs = torch.zeros((3, new_h, new_w), dtype=torch.float16, device='cpu')
+    count_map = torch.zeros((new_h, new_w), dtype=torch.float16, device='cpu')
 
     # 1. Generate coordinates for the sliding window
     y_coords = list(range(0, new_h - window_size + 1, stride))
@@ -82,7 +84,9 @@ def zoomed_sliding_window_inference(model, image, processor, device, zoom_factor
                 inputs = processor(images=patch, return_tensors="pt").to(device)
                 
                 # Inference - Unpack logits and hidden states (per model.py)
-                logits, _ = model(inputs['pixel_values'])
+                with torch.amp.autocast(device_type='cuda'):
+                    logits, _ = model(inputs['pixel_values'])
+
                 
                 # Upsample logits from model internal size (e.g. 224) back to patch size (512)
                 logits_upsampled = F.interpolate(
@@ -95,7 +99,7 @@ def zoomed_sliding_window_inference(model, image, processor, device, zoom_factor
                 probs = F.softmax(logits_upsampled, dim=1).squeeze(0)
                 
                 # Add to master canvas
-                full_mask_probs[:, y:y+window_size, x:x+window_size] += probs
+                full_mask_probs[:, y:y+window_size, x:x+window_size] += probs.to('cpu', dtype=torch.float16)
                 count_map[y:y+window_size, x:x+window_size] += 1
 
     # 3. Average overlapping areas and get final class per pixel
