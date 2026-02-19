@@ -143,7 +143,7 @@ if __name__ == "__main__":
     print(f"Done! Saved to sliding_output.jpg. Found {len(weed_centroids)} weeds.")
     final_mask_pil = Image.fromarray(pred_mask.astype(np.uint8))
     
-    final_mask_pil.save("full_res_label_map_full.png") 
+    final_mask_pil.save("full_res_label_map_full.png")  
 
     # 2. Save as a High-Quality Visual Overlay
     # We use the overlay logic to create a high-res visual reference

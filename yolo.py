@@ -80,14 +80,14 @@
 import os
 from ultralytics import YOLO
 
-STUDENT_MODEL_YAML = "yolov8m-seg.yaml" 
+STUDENT_MODEL_YAML = "yolov8n-seg.yaml" 
 DATASET_YAML_PATH = "/home/tanishi2/ag group/horseradish-segmentation/WeedDataset.yaml"
 
 EPOCHS = 200
 BATCH_SIZE = 8
 NUM_WORKERS = 4
 PROJECT_NAME = "YOLO_Distilled_Training"
-EXPERIMENT_NAME = "yolov8m_from_dinov3_teacher200epochs"
+EXPERIMENT_NAME = "STRAIGHT_yolov8n_from_dinov3_200epochs_LATEST"
 
 if __name__ == "__main__":
     checkpoint_path = os.path.join(PROJECT_NAME, EXPERIMENT_NAME, "weights", "last.pt")

@@ -1,18 +1,41 @@
-# path: "/home/tanishi2/ag group/dataset"
-# train: "/home/tanishi2/ag group/dataset/train"
-# val: "/home/tanishi2/ag group/dataset/val"
+################################
+###DINO PSEUDO LABEL TRAINING###
+################################
 
-# # Classes
+# path: /home/tanishi2/ag group/dataset 
+# train: train/images
+# val: val/images
+# labels:
+#   train: train/pseudo_labels3
+#   val: val/labels             
 # names:
-#   0: background
-#   1: plants
-#   2: weeds
+#   0: horseradish
+#   1: weed
+
+################################
+###DINO PSEUDO LABEL TRAINING###
+################################
+
+#------------------------------#
+
+#------------------------------#
+
+#------------------------------#
+
+################################
+#####STRAIGHT YOLO TRAINING#####
+################################
+
 path: /home/tanishi2/ag group/dataset 
-train: train/images
+train: train_aug/images  
 val: val/images
 labels:
-  train: train/pseudo_labels3
+  train: train_aug/labels 
   val: val/labels             
 names:
   0: horseradish
   1: weed
+
+################################
+#####STRAIGHT YOLO TRAINING#####
+################################

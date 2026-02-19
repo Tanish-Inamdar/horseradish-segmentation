@@ -19,11 +19,22 @@ from model import DinoV3ForSegmentation
 from segmentationDataset import HorseradishSegmentationDataset
 from torch.optim.lr_scheduler import ReduceLROnPlateau
 
-###TRAINING FOR LAB COMPUTER###
+# ###TRAINING FOR LAB COMPUTER###
 data_dir = "/home/tanishi2/ag group/dataset"
 train_dir = "/home/tanishi2/ag group/dataset/train"
 val_dir = "/home/tanishi2/ag group/dataset/val"
-###TRAINING FOR LAB COMPUTER###
+# ###TRAINING FOR LAB COMPUTER###
+
+
+
+###CORN TRAINING FOR LAB COMPUTER CORN###
+# data_dir = "/home/tanishi2/ag group/Ear_detection_1_23_25.v5i.yolov8"
+# train_dir = "/home/tanishi2/ag group/Ear_detection_1_23_25.v5i.yolov8/train"
+# val_dir = "/home/tanishi2/ag group/Ear_detection_1_23_25.v5i.yolov8/valid"
+###CORN TRAINING FOR LAB COMPUTER CORN ###
+
+
+
 
 ###TRAINING FOR PERSONAL###
 # data_dir = "C:\\Users\\tanis\\AG GROUP\\horseradish_dataset"
@@ -207,7 +218,7 @@ def evaluate() -> Dict[str, float]:
 
 ### TRAINING SCRIPT ###
 if __name__ == '__main__':
-    CKPT_PATH = os.path.join(CHECKPOINT_DIR, "best_model.pt")
+    CKPT_PATH = os.path.join(CHECKPOINT_DIR, "WEED_SCALED_MODEL.pt")
     start_epoch = 1
     best_acc = 0.0
     optimizer = None
@@ -240,7 +251,7 @@ if __name__ == '__main__':
     
     if start_epoch >= UNFREEZE_AT_EPOCH:
         scheduler = ReduceLROnPlateau(
-            optimizer, mode='max', factor=0.5, patience=40
+            optimizer, mode='max', factor=0.5, patience=10
         )
         if os.path.exists(CKPT_PATH) and 'scheduler_state_dict' in checkpoint:
             scheduler.load_state_dict(checkpoint['scheduler_state_dict'])
