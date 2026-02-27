@@ -38,17 +38,42 @@ def load_teacher_model(ckpt_path, model_name, num_classes, device):
     model.eval()
     return model, image_processor
 
-def infer_segmentation(image: Image.Image, model, processor, device):
+# def infer_segmentation(image: Image.Image, model, processor, device):
+#     original_size = image.size 
+#     with torch.no_grad():
+#         inputs = processor(images=image, return_tensors="pt").to(device)
+#         outputs = model(inputs["pixel_values"])
+#         logits = outputs[0]
+#         logits_upsampled = torch.nn.functional.interpolate(
+#             logits, size=original_size[::-1], mode='bilinear', align_corners=False
+#         )
+#         pred_mask = torch.argmax(logits_upsampled, dim=1).cpu().numpy().squeeze() 
+#     return pred_mask
+
+
+###WITH-THRESHOLD###
+def infer_segmentation(image: Image.Image, model, processor, device, conf_threshold=0.6):
     original_size = image.size 
     with torch.no_grad():
         inputs = processor(images=image, return_tensors="pt").to(device)
         outputs = model(inputs["pixel_values"])
         logits = outputs[0]
+        
+        # 1. Upsample logits to original image size
         logits_upsampled = torch.nn.functional.interpolate(
             logits, size=original_size[::-1], mode='bilinear', align_corners=False
         )
-        pred_mask = torch.argmax(logits_upsampled, dim=1).cpu().numpy().squeeze() 
+        # 2. Convert logits to probabilities using Softmax
+        probs = torch.nn.functional.softmax(logits_upsampled, dim=1).squeeze()
+        # 3. Get the max probability and the corresponding class ID for each pixel
+        max_probs, pred_mask = torch.max(probs, dim=0)
+        # 4. Apply Confidence Threshold
+        # If the confidence is lower than our threshold, set the pixel to Background (0)
+        pred_mask[max_probs < conf_threshold] = 0
+        pred_mask = pred_mask.cpu().numpy()
     return pred_mask
+
+###WITH-THRESHOLD###
 
 # --- PROCESSING & CONVERSION ---
 def mask_to_yolo_format(original_pred_mask, width, height):
